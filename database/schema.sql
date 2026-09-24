@@ -63,7 +63,8 @@ CREATE TABLE IF NOT EXISTS leads (
   FOREIGN KEY (sales_person_id) REFERENCES sales_persons(id) ON DELETE SET NULL,
   UNIQUE KEY uq_sheet_row (user_id, sheet_row_id),
   INDEX idx_user_status   (user_id, status),
-  INDEX idx_user_created  (user_id, created_at)
+  INDEX idx_user_created  (user_id, created_at),
+  INDEX idx_user_sales_person (user_id, sales_person_id)
 ) ENGINE=InnoDB;
 
 -- ─── Sync Logs ─────────────────────────────────────────────

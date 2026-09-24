@@ -174,14 +174,10 @@ async function loadLeads(page = 1, isSilent = false) {
 // ── Render Lead Cards ─────────────────────────────────────
 function renderLeads(leads) {
   const list = $('leadsList');
-  list.innerHTML = '';
+  if (!list) return;
 
-  leads.forEach(lead => {
-    const card = document.createElement('div');
+  const cardsHtml = leads.map(lead => {
     const normStatus = getNormalizedStatus(lead.status);
-    card.className = `lead-card status-${normStatus}`;
-    card.dataset.id = lead.id;
-
     const mapping = lead.column_mapping 
       ? (typeof lead.column_mapping === 'string' ? JSON.parse(lead.column_mapping) : lead.column_mapping)
       : {};
@@ -193,7 +189,6 @@ function renderLeads(leads) {
     const messageLabel  = mapping.message || 'Question/Message';
     const campaignLabel = mapping.campaign || 'Campaign';
 
-    const rawData   = typeof lead.raw_data === 'string' ? JSON.parse(lead.raw_data || '{}') : (lead.raw_data || {});
     const timeAgo   = formatTimeAgo(lead.created_at);
     const statusLabel = { new: 'New & Open', open: 'In Progress', closed: 'Closed' }[normStatus] || 'New & Open';
 
@@ -239,99 +234,69 @@ function renderLeads(leads) {
       ? `<span class="lead-sheet-badge" style="background: rgba(99, 102, 241, 0.08); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.15); padding: 2px 8px; border-radius: 20px; font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">📄 ${escHtml(lead.sheet_name)}</span>`
       : `<span class="lead-sheet-badge" style="background: rgba(245, 158, 11, 0.08); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.15); padding: 2px 8px; border-radius: 20px; font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">👤 Manual Lead</span>`;
 
-    card.innerHTML = `
-      <div class="lead-card-main">
-        <div>
-          <div class="lead-meta" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
-            <span class="lead-name" title="${escHtml(nameLabel)}">${escHtml(lead.name || 'Unknown Lead')}</span>
-            <span class="badge badge-${lead.status}">${statusLabel}</span>
-            ${sheetBadge}
-            ${followupBadge}
-            ${interestBadge}
-            ${closureBadge}
-            ${lead.campaign ? `<span class="lead-campaign-badge" title="${escHtml(campaignLabel)}">📣 ${escHtml(lead.campaign)}</span>` : ''}
-            ${salesPersonBadge}
-          </div>
-          <div class="lead-contact" style="margin-top:6px;">
-            ${lead.phone ? `<span>📞 <a href="tel:${escHtml(cleanPhone(lead.phone))}" class="lead-phone-link">${escHtml(lead.phone.replace(/^p\s*:\s*/i, ''))}</a></span>` : ''}
-            ${lead.email ? `<span>✉️ ${escHtml(lead.email)}</span>` : ''}
-            ${lead.source ? (
-              sourceLabel.toLowerCase().trim() === 'is_organic'
-                ? `<span>${String(lead.source).toLowerCase() === 'true' ? '🌱 Organic' : '📢 Paid Ad'}</span>`
-                : `<span>🌐 ${escHtml(lead.source)}</span>`
-            ) : ''}
-          </div>
-          ${renderLeadMessageCardHtml(lead.message, messageLabel)}
-          ${lead.remarks ? `
-            <div class="lead-remark-preview" style="margin-top: 8px; font-size: 12px; background: rgba(234, 179, 8, 0.04); border-left: 2.5px solid #eab308; padding: 6px 10px; color: var(--clr-text-2); border-radius: 2px; line-height: 1.45; word-break: break-word;">
-              <span style="font-weight: 600; color: #f59e0b; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px; letter-spacing: 0.3px;">✍️ Remark</span>
-              "${escHtml(lead.remarks)}"
+    return `
+      <div class="lead-card status-${normStatus}" data-id="${lead.id}">
+        <div class="lead-card-main">
+          <div>
+            <div class="lead-meta" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+              <span class="lead-name" title="${escHtml(nameLabel)}">${escHtml(lead.name || 'Unknown Lead')}</span>
+              <span class="badge badge-${lead.status}">${statusLabel}</span>
+              ${sheetBadge}
+              ${followupBadge}
+              ${interestBadge}
+              ${closureBadge}
+              ${lead.campaign ? `<span class="lead-campaign-badge" title="${escHtml(campaignLabel)}">📣 ${escHtml(lead.campaign)}</span>` : ''}
+              ${salesPersonBadge}
             </div>
-          ` : ''}
-        </div>
-        <div class="lead-actions">
-          <span class="lead-timestamp">${timeAgo}</span>
-          ${lead.phone ? `
-            <a href="tel:${escHtml(cleanPhone(lead.phone))}" class="lead-action-btn btn-call" title="Call Lead" onclick="event.stopPropagation();">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              Call
-            </a>
-          ` : ''}
-          <button class="lead-action-btn btn-remark" data-id="${lead.id}" data-name="${escHtml(lead.name || 'Unknown Lead')}" data-remark="${escHtml(lead.remarks || '')}" data-action="remark" title="Add / Edit Remark" style="display: inline-flex; align-items: center; gap: 4px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Remark
-          </button>
-          ${normStatus === 'new' ? `
-            <button class="lead-action-btn btn-mark-open" data-id="${lead.id}" data-action="open">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              Mark Open
-            </button>` : ''}
-          ${normStatus === 'open' ? `
-            <button class="lead-action-btn btn-mark-closed" data-id="${lead.id}" data-action="closed">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              Close Lead
-            </button>` : ''}
-          <button class="lead-action-btn btn-view-lead" data-id="${lead.id}" data-action="view">
-            View Details
-          </button>
+            <div class="lead-contact" style="margin-top:6px;">
+              ${lead.phone ? `<span>📞 <a href="tel:${escHtml(cleanPhone(lead.phone))}" class="lead-phone-link">${escHtml(lead.phone.replace(/^p\s*:\s*/i, ''))}</a></span>` : ''}
+              ${lead.email ? `<span>✉️ ${escHtml(lead.email)}</span>` : ''}
+              ${lead.source ? (
+                sourceLabel.toLowerCase().trim() === 'is_organic'
+                  ? `<span>${String(lead.source).toLowerCase() === 'true' ? '🌱 Organic' : '📢 Paid Ad'}</span>`
+                  : `<span>🌐 ${escHtml(lead.source)}</span>`
+              ) : ''}
+            </div>
+            ${renderLeadMessageCardHtml(lead.message, messageLabel)}
+            ${lead.remarks ? `
+              <div class="lead-remark-preview" style="margin-top: 8px; font-size: 12px; background: rgba(234, 179, 8, 0.04); border-left: 2.5px solid #eab308; padding: 6px 10px; color: var(--clr-text-2); border-radius: 2px; line-height: 1.45; word-break: break-word;">
+                <span style="font-weight: 600; color: #f59e0b; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px; letter-spacing: 0.3px;">✍️ Remark</span>
+                "${escHtml(lead.remarks)}"
+              </div>
+            ` : ''}
+          </div>
+          <div class="lead-actions">
+            <span class="lead-timestamp">${timeAgo}</span>
+            ${lead.phone ? `
+              <a href="tel:${escHtml(cleanPhone(lead.phone))}" class="lead-action-btn btn-call" title="Call Lead" onclick="event.stopPropagation();">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                Call
+              </a>
+            ` : ''}
+            <button class="lead-action-btn btn-remark" data-id="${lead.id}" data-name="${escHtml(lead.name || 'Unknown Lead')}" data-remark="${escHtml(lead.remarks || '')}" data-action="remark" title="Add / Edit Remark" style="display: inline-flex; align-items: center; gap: 4px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Remark
+            </button>
+            ${normStatus === 'new' ? `
+              <button class="lead-action-btn btn-mark-open" data-id="${lead.id}" data-action="open">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark Open
+              </button>` : ''}
+            ${normStatus === 'open' ? `
+              <button class="lead-action-btn btn-mark-closed" data-id="${lead.id}" data-action="closed">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Close Lead
+              </button>` : ''}
+            <button class="lead-action-btn btn-view-lead" data-id="${lead.id}" data-action="view">
+              View Details
+            </button>
+          </div>
         </div>
       </div>
     `;
-
-    list.appendChild(card);
   });
 
-  // Attach change listener to each assignment dropdown
-  list.querySelectorAll('.sales-assign-select-badge').forEach(select => {
-    select.addEventListener('change', async (e) => {
-      const leadId = e.target.dataset.id;
-      const salesPersonId = e.target.value || null;
-      try {
-        const res = await fetch(`/api/leads/${leadId}/assign`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ salesPersonId })
-        });
-        if (!res.ok) throw new Error('Failed to assign lead');
-        showToast('Lead assignment updated successfully!', 'success');
-        
-        // Update local state
-        const lead = allFetchedLeads.find(l => l.id == leadId);
-        if (lead) {
-          lead.sales_person_id = salesPersonId ? parseInt(salesPersonId) : null;
-        }
-        applyFiltersAndRender();
-      } catch (err) {
-        showToast(err.message, 'error');
-        // Reset to original value
-        const lead = allFetchedLeads.find(l => l.id == leadId);
-        e.target.value = lead && lead.sales_person_id ? lead.sales_person_id : '';
-      }
-    });
-  });
-
-  // Event delegation for buttons
-  list.addEventListener('click', handleLeadAction);
+  list.innerHTML = cardsHtml.join('');
 }
 
 function handleLeadAction(e) {
@@ -1247,8 +1212,43 @@ function applyFiltersAndRender() {
 
 // ── Init ──────────────────────────────────────────────────
 async function init() {
-  await loadUser();
-  await loadConfig();
+  // Setup leads list event delegation
+  const list = $('leadsList');
+  if (list) {
+    list.addEventListener('click', handleLeadAction);
+    list.addEventListener('change', async (e) => {
+      const select = e.target.closest('.sales-assign-select-badge');
+      if (!select) return;
+      const leadId = select.dataset.id;
+      const salesPersonId = select.value || null;
+      try {
+        const res = await fetch(`/api/leads/${leadId}/assign`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ salesPersonId })
+        });
+        if (!res.ok) throw new Error('Failed to assign lead');
+        showToast('Lead assignment updated successfully!', 'success');
+        
+        const lead = allFetchedLeads.find(l => l.id == leadId);
+        if (lead) {
+          lead.sales_person_id = salesPersonId ? parseInt(salesPersonId) : null;
+        }
+        applyFiltersAndRender();
+      } catch (err) {
+        showToast(err.message, 'error');
+        const lead = allFetchedLeads.find(l => l.id == leadId);
+        select.value = lead && lead.sales_person_id ? lead.sales_person_id : '';
+      }
+    });
+  }
+
+  // Fetch initial profile, config, and sales reps in parallel
+  await Promise.allSettled([
+    loadUser(),
+    loadConfig(),
+    loadSalesPersons()
+  ]);
 
   // Register Advanced Filters listeners
   $('btnFilterToggle')?.addEventListener('click', (e) => {
@@ -1496,7 +1496,6 @@ async function init() {
     if (e.target === $('closeLeadModal')) closeCloseLeadModal();
   });
 
-  await loadSalesPersons();
   loadLeads(1);
   startAutoSync();
 }

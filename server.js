@@ -17,7 +17,8 @@ const adminRoutes    = require('./routes/admin');
 const salesPersonsRoutes = require('./routes/salesPersons');
 const webhookRoutes  = require('./routes/webhooks');
 
-const helmet  = require('helmet');
+const helmet      = require('helmet');
+const compression = require('compression');
 
 const app  = express();
 const PORT = parseInt(process.env.PORT || '3000');
@@ -25,6 +26,9 @@ const PORT = parseInt(process.env.PORT || '3000');
 // Trust reverse proxy (Nginx SSL)
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
+
+// Enable Gzip/Deflate compression for fast loading
+app.use(compression());
 
 // Security Headers (compatible with external assets/fonts/Google APIs)
 app.use(helmet({
