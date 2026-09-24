@@ -445,6 +445,39 @@ small {
   flex-shrink: 0;
   display: flex;
 }
+.brand-logo-img {
+  height: 38px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  display: block;
+}
+.brand-logo-sm {
+  height: 28px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+  display: block;
+}
+.sidebar.collapsed .brand-logo-sm {
+  max-width: 30px;
+  overflow: hidden;
+}
+.sidebar.collapsed .sidebar-credit {
+  display: none;
+}
+.built-by-tag {
+  font-size: 11.5px;
+  color: var(--clr-text-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.built-by-tag strong {
+  color: #a5b4fc;
+  font-weight: 600;
+}
 .brand-name-sm {
   font-size: 15px;
   font-weight: 700;
