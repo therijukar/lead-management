@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadFlow – Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="description" content="Manage and track your leads from Google Sheets in real-time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/animatedlist.css" />
+</head>
+<body class="app-body">
+
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon-sm">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="10" fill="url(#g2)"/>
+          <path d="M8 22L14 10L20 17L24 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="12" r="2.5" fill="white"/>
+          <defs>
+            <linearGradient id="g2" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="brand-name-sm">LeadFlow</span>
+      <button class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Toggle Sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="/dashboard.html" class="nav-item active" id="navDashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" id="navSalesPersons">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Sales Persons</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" id="sidebarUserInfo">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-details">
+          <p class="user-name" id="sidebarUserName">Loading...</p>
+          <p class="user-role">Client Panel</p>
+        </div>
+      </div>
+      <button class="btn-logout" id="logoutBtn" title="Logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ─────────────────────────────────────── -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div id="logoContainer" style="display: none; align-items: center; margin-right: 12px;">
+          <img id="clientLogo" src="" alt="Client Logo" style="max-height: 40px; max-width: 140px; object-fit: contain; border-radius: 4px; background: rgba(255,255,255,0.02); padding: 2px; border: 1px solid var(--clr-border);" />
+        </div>
+        <h2 class="page-title">Lead Dashboard</h2>
+        <span class="company-badge" id="companyBadge">—</span>
+      </div>
+      <div class="topbar-right">
+        <div class="sync-info">
+          <span class="sync-dot" id="syncDot"></span>
+          <span class="sync-label" id="syncLabel">Checking...</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnOpenWebhookModal" title="WhatsApp AI Webhook Integration" style="display: none; align-items: center; gap: 4px; border: 1px solid rgba(99,102,241,0.3); background: rgba(99,102,241,0.08); color: #a5b4fc;">
+          <span>🤖 AI Webhook</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="syncNowBtn" title="Sync leads now">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Sync Now</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-card" data-status="new" style="cursor: pointer;">
+        <div class="stat-icon new-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-value" id="statNew">0</p>
+          <p class="stat-label">New Leads</p>
+        </div>
+      </div>
+      <div class="stat-card" data-status="open" style="cursor: pointer;">
+        <div class="stat-icon open-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-value" id="statOpen">0</p>
+          <p class="stat-label">In Progress</p>
+        </div>
+      </div>
+      <div class="stat-card" data-status="closed" style="cursor: pointer;">
+        <div class="stat-icon closed-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-value" id="statClosed">0</p>
+          <p class="stat-label">Closed</p>
+        </div>
+      </div>
+      <div class="stat-card" data-status="" style="cursor: pointer;">
+        <div class="stat-icon total-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-value" id="statTotal">0</p>
+          <p class="stat-label">Total Leads</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="filters-bar" style="position: relative; z-index: 1001;">
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab" data-status="" id="tabAll">All Leads</button>
+        <button class="filter-tab active" data-status="new" id="tabNew">
+          <span class="tab-dot new-dot"></span> New &amp; Open
+        </button>
+        <button class="filter-tab" data-status="open" id="tabOpen">
+          <span class="tab-dot open-dot"></span> In Progress
+        </button>
+        <button class="filter-tab" data-status="closed" id="tabClosed">
+          <span class="tab-dot closed-dot"></span> Closed
+        </button>
+      </div>
+      <div class="search-and-filter-wrapper" style="display: flex; align-items: center; gap: 8px; position: relative;">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search name, phone, email…" />
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnFilterToggle" style="padding: 8px 12px; border: 1px solid var(--clr-border2); background: rgba(255,255,255,0.04); height: 38px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); color: var(--clr-text-2); cursor: pointer; transition: var(--transition);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span>Filter</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="btnManualLead" style="padding: 8px 12px; height: 38px; display: none; align-items: center; gap: 6px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; transition: var(--transition);">
+          <span>＋ Add Lead</span>
+        </button>
+        
+        <!-- Popover for advanced filters -->
+        <div class="advanced-filter-popover glass-card" id="advancedFilterPopover" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--clr-border); padding-bottom: 10px;">
+            <h4 style="font-size: 14px; font-weight: 600; color: var(--clr-text); margin: 0; display: flex; align-items: center; gap: 6px;">
+              <span>⚡ Advanced Filters</span>
+            </h4>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <button id="btnResetFilters" style="background: none; border: none; color: var(--clr-primary); font-size: 11px; cursor: pointer; font-weight: 600; outline: none; padding: 0 4px;">Reset All</button>
+              <button id="btnCloseFilterPopover" title="Close" style="background: rgba(255,255,255,0.08); border: 1px solid var(--clr-border2); color: var(--clr-text); width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; font-weight: 700; transition: var(--transition); line-height: 1; outline: none;">✕</button>
+            </div>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 10px; color: var(--clr-text-3); text-transform: uppercase; font-weight: 600;">Status</label>
+            <select id="filterStatus" class="status-select" style="width: 100%; font-size: 12px; padding: 6px 10px; background: var(--clr-surface2); border: 1px solid var(--clr-border); color: var(--clr-text); border-radius: 6px; outline: none; cursor: pointer;">
+              <option value="">All Statuses</option>
+              <option value="new">New &amp; Open</option>
+              <option value="open">In Progress</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 10px; color: var(--clr-text-3); text-transform: uppercase; font-weight: 600;">Interest Status</label>
+            <select id="filterInterest" class="status-select" style="width: 100%; font-size: 12px; padding: 6px 10px; background: var(--clr-surface2); border: 1px solid var(--clr-border); color: var(--clr-text); border-radius: 6px; outline: none; cursor: pointer;">
+              <option value="">All Interests</option>
+              <option value="interested">Interested</option>
+              <option value="not_interested">Not Interested</option>
+            </select>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 10px; color: var(--clr-text-3); text-transform: uppercase; font-weight: 600;">Month</label>
+            <select id="filterMonth" class="status-select" style="width: 100%; font-size: 12px; padding: 6px 10px; background: var(--clr-surface2); border: 1px solid var(--clr-border); color: var(--clr-text); border-radius: 6px; outline: none; cursor: pointer;">
+              <option value="">All Months</option>
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 10px; color: var(--clr-text-3); text-transform: uppercase; font-weight: 600;">Date Range</label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="date" id="filterDateFrom" style="flex: 1; width: 100%; background: var(--clr-surface2); border: 1px solid var(--clr-border); color: var(--clr-text); font-family: inherit; font-size: 11px; padding: 6px 8px; border-radius: 6px; outline: none; color-scheme: dark;" />
+              <span style="color: var(--clr-text-3); font-size: 11px;">to</span>
+              <input type="date" id="filterDateTo" style="flex: 1; width: 100%; background: var(--clr-surface2); border: 1px solid var(--clr-border); color: var(--clr-text); font-family: inherit; font-size: 11px; padding: 6px 8px; border-radius: 6px; outline: none; color-scheme: dark;" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 10px; color: var(--clr-text-3); text-transform: uppercase; font-weight: 600;">Sales Person</label>
+            <select id="filterSalesPerson" class="status-select" style="width: 100%; font-size: 12px; padding: 6px 10px; background: var(--clr-surface2); border: 1px solid var(--clr-border); color: var(--clr-text); border-radius: 6px; outline: none; cursor: pointer;">
+              <option value="">All Sales Persons</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 10px; color: var(--clr-text-3); text-transform: uppercase; font-weight: 600;">Campaign</label>
+            <select id="filterCampaign" class="status-select" style="width: 100%; font-size: 12px; padding: 6px 10px; background: var(--clr-surface2); border: 1px solid var(--clr-border); color: var(--clr-text); border-radius: 6px; outline: none; cursor: pointer;">
+              <option value="">All Campaigns</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 10px; color: var(--clr-text-3); text-transform: uppercase; font-weight: 600;">Closure Outcome</label>
+            <select id="filterClosure" class="status-select" style="width: 100%; font-size: 12px; padding: 6px 10px; background: var(--clr-surface2); border: 1px solid var(--clr-border); color: var(--clr-text); border-radius: 6px; outline: none; cursor: pointer;">
+              <option value="">All Outcomes</option>
+              <option value="sale_completed">Purchased</option>
+              <option value="no_sale">Not Purchased</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-sm" id="btnApplyFilters" style="width: 100%; justify-content: center; font-size: 12px; padding: 8px 12px;">Apply Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Filter & Result Count Bar -->
+    <div id="resultsCountBar" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 12.5px; color: var(--clr-text-2); padding: 4px 2px; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span id="resultsCountBadge" style="background: rgba(99, 102, 241, 0.12); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.25); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          <span id="resultsCountNumber">0</span> Leads
+        </span>
+        <span id="resultsDetailsText" style="color: var(--clr-text-3); font-size: 12px;"></span>
+        <div id="activeFilterBadges" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;"></div>
+      </div>
+      <button id="btnClearAllFilters" style="display: none; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px 10px; border-radius: 6px; transition: var(--transition); align-items: center; gap: 4px;">
+        ✕ Clear Search &amp; Filters
+      </button>
+    </div>
+
+    <!-- Leads Table -->
+    <div class="leads-container">
+      <div id="leadsLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading leads…</p>
+      </div>
+
+      <div id="leadsEmpty" class="empty-state" style="display:none;">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </div>
+        <h3>No leads found</h3>
+        <p id="emptyMessage">Connect your Google Sheet in <a href="/settings.html">Settings</a> to start seeing leads.</p>
+      </div>
+
+      <div class="scroll-list-container">
+        <div class="top-gradient"></div>
+        <div class="leads-list scroll-list" id="leadsList"></div>
+        <div class="bottom-gradient"></div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination" style="display:none;">
+      <button class="btn btn-ghost btn-sm" id="prevPage" disabled>← Prev</button>
+      <span class="page-info" id="pageInfo">Page 1</span>
+      <button class="btn btn-ghost btn-sm" id="nextPage">Next →</button>
+    </div>
+  </main>
+
+  <!-- ── Lead Detail Modal ──────────────────────────────────── -->
+  <div class="modal-overlay" id="leadModal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Lead Details</h3>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- ── Close Lead Outcome Modal ───────────────────────────── -->
+  <div class="modal-overlay" id="closeLeadModal" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal glass-card" style="max-width: 360px; text-align: center; padding: 24px;">
+      <h3 style="font-size: 18px; font-weight: 700; color: var(--clr-text); margin-bottom: 12px;">Close Lead</h3>
+      <p style="color: var(--clr-text-2); font-size: 13.5px; margin-bottom: 24px;">Please select the outcome for this lead:</p>
+      
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+        <button type="button" class="btn btn-primary" id="btnCloseSaleCompleted" style="justify-content: center; padding: 12px; font-weight: 600;">
+          🎉 Purchased
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnCloseNoSale" style="justify-content: center; padding: 12px; font-weight: 600; border-color: rgba(239, 68, 68, 0.2); color: #f87171;">
+          ❌ Not Purchased
+        </button>
+      </div>
+      
+      <button class="btn btn-ghost" id="btnCancelCloseLead" style="width: 100%; justify-content: center; border: none; color: var(--clr-text-3); background: transparent;">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Sales Persons Modal ──────────────────────────────────── -->
+  <div class="modal-overlay" id="salesPersonsModal" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal glass-card" style="max-width: 580px; width: 95%;">
+      <div class="modal-header">
+        <h3>Manage Sales Persons & Credentials</h3>
+        <button class="modal-close" id="salesPersonsModalClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Add / Edit Sales Person Form -->
+        <form id="addSalesPersonForm" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--glass-border);">
+          <input type="hidden" id="spEditId" value="" />
+          <h4 id="spFormTitle" style="font-size: 13px; font-weight: 700; color: var(--clr-text-2); margin: 0;">Add New Sales Person</h4>
+          <div style="display: flex; gap: 12px;">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Full Name <span class="required">*</span></label>
+              <input type="text" id="spName" required placeholder="e.g. John Doe" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Phone Number</label>
+              <input type="text" id="spPhone" placeholder="Phone Number" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+            </div>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Email Address</label>
+              <input type="email" id="spEmail" placeholder="Email (Optional)" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Username / Login ID</label>
+              <input type="text" id="spUsername" placeholder="Auto-generated if empty (e.g. sp_john)" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+            </div>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <div id="spPasswordContainer" style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Password</label>
+              <input type="text" id="spPassword" placeholder="Auto-generated if empty" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="submit" id="spSubmitBtn" class="btn btn-primary" style="flex: 1; margin-top: 4px; justify-content: center;">＋ Add Sales Person & Generate Pass</button>
+            <button type="button" id="btnCancelSpEdit" class="btn btn-ghost" style="display: none; margin-top: 4px;">Cancel</button>
+          </div>
+        </form>
+
+        <!-- Success Alert Modal / Box after creation -->
+        <div id="spCredentialsAlert" style="display: none; padding: 12px 16px; background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 8px; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h5 style="margin: 0; font-size: 13px; font-weight: 700; color: #a5b4fc;">🔑 Sales Person Credentials Created</h5>
+            <button type="button" id="btnCopySpCreds" class="btn btn-ghost btn-sm" style="font-size: 11px; padding: 4px 8px;">📋 Copy Credentials</button>
+          </div>
+          <div style="font-size: 12.5px; color: var(--clr-text); line-height: 1.6;">
+            <div><strong>Name:</strong> <span id="credSpName"></span></div>
+            <div><strong>Login ID:</strong> <code id="credSpUser" style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; color: #67e8f9;"></code></div>
+            <div><strong>Password:</strong> <code id="credSpPass" style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; color: #f472b6;"></code></div>
+          </div>
+        </div>
+
+        <!-- List of Sales Persons -->
+        <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 12px; color: var(--clr-text-2);">Existing Sales Team</h4>
+        <div id="salesPersonsList" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+          <!-- dynamic sales persons -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Manual Lead Modal -->
+  <div class="modal-overlay" id="manualLeadModal" style="display:none;" role="dialog">
+    <div class="modal glass-card" style="max-width: 500px; width: 95%;">
+      <div class="modal-header">
+        <h3>Add Manual Lead</h3>
+        <button class="modal-close" id="manualLeadModalClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="manualLeadForm" class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Lead Name <span class="required">*</span></label>
+          <input type="text" id="manualLeadName" required placeholder="e.g. John Doe" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Phone Number</label>
+            <input type="text" id="manualLeadPhone" placeholder="e.g. +919876543210" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Email Address</label>
+            <input type="email" id="manualLeadEmail" placeholder="e.g. john@example.com" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Lead Source</label>
+            <input type="text" id="manualLeadSource" placeholder="e.g. Direct / WhatsApp" value="Manual" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Campaign Name</label>
+            <input type="text" id="manualLeadCampaign" placeholder="e.g. Self Referral" value="Manual" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none;" />
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Question / Inquiry Message</label>
+          <textarea id="manualLeadMessage" placeholder="Type details or inquiries…" style="padding: 8px 12px; height: 80px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none; font-family: inherit; resize: vertical;"></textarea>
+        </div>
+        <div id="manualLeadError" class="error-banner" style="display:none; padding: 10px; border-radius: 6px; font-size: 12px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; margin-top: 4px; margin-bottom: 4px;"></div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;">
+          <button type="button" class="btn btn-ghost" id="manualLeadCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="manualLeadSubmitBtn">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lead Remark Modal -->
+  <div class="modal-overlay" id="remarkModal" style="display:none;" role="dialog">
+    <div class="modal glass-card" style="max-width: 480px; width: 95%;">
+      <div class="modal-header">
+        <h3>Edit Lead Remark</h3>
+        <button class="modal-close" id="remarkModalClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="remarkForm" class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+        <input type="hidden" id="remarkLeadId" />
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Lead Name</label>
+          <input type="text" id="remarkLeadName" readonly disabled style="padding: 8px 12px; background: rgba(255,255,255,0.01); border: 1px solid var(--glass-border); color: var(--clr-text-3); border-radius: 6px; outline: none; font-weight: 500;" />
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--clr-text-3);">Remark <span class="required">*</span></label>
+          <textarea id="remarkText" required placeholder="Add follow-up notes, status remarks, etc…" style="padding: 8px 12px; height: 100px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--clr-text); border-radius: 6px; outline: none; font-family: inherit; resize: vertical;"></textarea>
+        </div>
+        <div id="remarkError" class="error-banner" style="display:none; padding: 10px; border-radius: 6px; font-size: 12px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171;"></div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;">
+          <button type="button" class="btn btn-ghost" id="remarkCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="remarkSubmitBtn">Save Remark</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── WhatsApp AI Webhook Integration Modal ────────────────── -->
+  <div class="modal-overlay" id="webhookModal" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal glass-card" style="max-width: 540px; width: 95%;">
+      <div class="modal-header">
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <div style="background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px;">🤖</div>
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700;">WhatsApp AI Webhook Integration</h3>
+        </div>
+        <button class="modal-close" id="webhookModalClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px;">
+        <p style="font-size: 12.5px; color: var(--clr-text-2); margin: 0; line-height: 1.5;">
+          Connect your WhatsApp AI Agent to automatically transfer customer handoff leads into your dashboard.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--clr-text-3);">Your Unique Client Webhook URL</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="dashWebhookUrl" readonly style="flex: 1; padding: 10px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: #818cf8; font-family: monospace; font-size: 12px; border-radius: 6px; outline: none;" value="Loading..." />
+            <button type="button" class="btn btn-ghost btn-sm" id="btnDashCopyWebhookUrl" style="padding: 8px 12px; font-size: 12px;">📋 Copy URL</button>
+          </div>
+          <small style="color: var(--clr-text-3); font-size: 11px;">Set this exact URL in your WhatsApp AI Agent settings as the handoff target endpoint.</small>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--clr-text-3);">Webhook Secret Token (Header: X-Webhook-Secret)</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="dashWebhookSecret" readonly style="flex: 1; padding: 10px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: #f59e0b; font-family: monospace; font-size: 12px; border-radius: 6px; outline: none;" value="Loading..." />
+            <button type="button" class="btn btn-ghost btn-sm" id="btnDashCopyWebhookSecret" style="padding: 8px 12px; font-size: 12px;">📋 Copy Secret</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast ─────────────────────────────────────────────── -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/clickspark.js"></script>
+  <script src="/js/animatedlist.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

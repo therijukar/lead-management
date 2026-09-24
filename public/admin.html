@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadFlow – Admin Panel</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="description" content="Admin panel to manage client accounts and monitor all lead sources." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body class="app-body">
+
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon-sm">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="10" fill="url(#g4)"/>
+          <path d="M8 22L14 10L20 17L24 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="12" r="2.5" fill="white"/>
+          <defs><linearGradient id="g4" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+        </svg>
+      </div>
+      <span class="brand-name-sm">LeadFlow</span>
+      <button class="sidebar-toggle-btn" id="sidebarToggle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/admin.html" class="nav-item active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Clients</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div class="user-details">
+          <p class="user-name" id="sidebarUserName">Admin</p>
+          <p class="user-role" style="color:#f59e0b;">Administrator</p>
+        </div>
+      </div>
+      <button class="btn-logout" id="logoutBtn" title="Logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h2 class="page-title">Admin Panel</h2>
+        <span class="admin-badge">Administrator</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary btn-sm" id="addClientBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Client
+        </button>
+      </div>
+    </header>
+
+    <!-- Global Stats -->
+    <div class="stats-bar" id="adminStats">
+      <div class="stat-card">
+        <div class="stat-icon total-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-value" id="statClients">—</p>
+          <p class="stat-label">Clients</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon new-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-value" id="statNewLeads">—</p>
+          <p class="stat-label">New Leads</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon total-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-value" id="statTotalLeads">—</p>
+          <p class="stat-label">Total Leads</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon closed-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-value" id="statSheets">—</p>
+          <p class="stat-label">Connected Sheets</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clients Table -->
+    <div class="leads-container">
+      <div id="clientsLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading clients…</p>
+      </div>
+      <div class="admin-table-wrapper" id="clientsTable" style="display:none;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Username</th>
+              <th>Sheet Connected</th>
+              <th>New Leads</th>
+              <th>Total Leads</th>
+              <th>Last Sync</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="clientsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Client Modal -->
+  <div class="modal-overlay" id="clientModal" style="display:none;" role="dialog">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h3 id="clientModalTitle">Add Client</h3>
+        <button class="modal-close" id="clientModalClose">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="clientForm" class="modal-body">
+        <input type="hidden" id="editUserId" />
+        <div class="form-group">
+          <label for="clientUsername">Username <span class="required">*</span></label>
+          <input type="text" id="clientUsername" placeholder="e.g. acmecorp" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="clientPassword">Password <span class="required">*</span></label>
+          <input type="password" id="clientPassword" placeholder="Min 6 characters" autocomplete="new-password" />
+          <small id="passwordHint">Leave blank to keep current password (when editing).</small>
+        </div>
+        <div class="form-group">
+          <label for="clientCompany">Company Name</label>
+          <input type="text" id="clientCompany" placeholder="e.g. Acme Corp" />
+        </div>
+        <div class="form-group">
+          <label>Company Logo</label>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+            <input type="file" id="clientLogoFile" accept="image/*" style="display: none;" />
+            <button type="button" class="btn btn-ghost btn-sm" id="clientLogoBtn" onclick="document.getElementById('clientLogoFile').click()">Choose Logo</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clientLogoRemoveBtn" style="display: none; border-color: var(--clr-error); color: var(--clr-error);">Remove</button>
+          </div>
+          <div class="logo-preview-wrapper" id="logoPreviewWrapper" style="margin-top: 10px; display: none;">
+            <img id="clientLogoPreview" src="" alt="Logo Preview" style="max-height: 48px; border-radius: 4px; border: 1px solid var(--clr-border); background: rgba(255,255,255,0.02); padding: 4px; object-fit: contain;" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="clientIsAdmin" />
+            <span>Admin Account</span>
+          </label>
+          <label class="checkbox-label" id="activeCheckboxRow">
+            <input type="checkbox" id="clientIsActive" checked />
+            <span>Active</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="clientAllowManual" />
+            <span>Allow Manual Leads</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="clientWaNumbers">WhatsApp Notification Numbers</label>
+          <input type="text" id="clientWaNumbers" placeholder="e.g. 919876543210, 919999999999" />
+          <small class="form-hint" style="color: var(--clr-text-3); font-size: 11px; margin-top: 4px; display: block;">Separate multiple numbers with commas. Include country code (e.g. 91).</small>
+        </div>
+        <div class="form-row" style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex: 1;">
+            <label for="clientRemInterval">Reminder Interval</label>
+            <select id="clientRemInterval">
+              <option value="0" selected>Disabled</option>
+              <option value="1">Every 1 hour</option>
+              <option value="2">Every 2 hours</option>
+              <option value="6">Every 6 hours</option>
+              <option value="12">Every 12 hours</option>
+              <option value="24">Every 24 hours</option>
+              <option value="48">Every 48 hours</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" id="quietHoursRow" style="display: none; gap: 15px;">
+          <div class="form-group" style="flex: 1;">
+            <label for="clientRemQuietStart">Quiet Hours Start</label>
+            <select id="clientRemQuietStart">
+              <option value="0">12:00 AM (Midnight)</option>
+              <option value="1">01:00 AM</option>
+              <option value="2">02:00 AM</option>
+              <option value="3">03:00 AM</option>
+              <option value="4">04:00 AM</option>
+              <option value="5">05:00 AM</option>
+              <option value="6">06:00 AM</option>
+              <option value="7">07:00 AM</option>
+              <option value="8">08:00 AM</option>
+              <option value="9">09:00 AM</option>
+              <option value="10">10:00 AM</option>
+              <option value="11">11:00 AM</option>
+              <option value="12">12:00 PM (Noon)</option>
+              <option value="13">01:00 PM</option>
+              <option value="14">02:00 PM</option>
+              <option value="15">03:00 PM</option>
+              <option value="16">04:00 PM</option>
+              <option value="17">05:00 PM</option>
+              <option value="18">06:00 PM</option>
+              <option value="19">07:00 PM</option>
+              <option value="20">08:00 PM</option>
+              <option value="21">09:00 PM</option>
+              <option value="22" selected>10:00 PM</option>
+              <option value="23">11:00 PM</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label for="clientRemQuietEnd">Quiet Hours End</label>
+            <select id="clientRemQuietEnd">
+              <option value="0">12:00 AM (Midnight)</option>
+              <option value="1">01:00 AM</option>
+              <option value="2">02:00 AM</option>
+              <option value="3">03:00 AM</option>
+              <option value="4">04:00 AM</option>
+              <option value="5">05:00 AM</option>
+              <option value="6">06:00 AM</option>
+              <option value="7">07:00 AM</option>
+              <option value="8" selected>08:00 AM</option>
+              <option value="9">09:00 AM</option>
+              <option value="10">10:00 AM</option>
+              <option value="11">11:00 AM</option>
+              <option value="12">12:00 PM (Noon)</option>
+              <option value="13">01:00 PM</option>
+              <option value="14">02:00 PM</option>
+              <option value="15">03:00 PM</option>
+              <option value="16">04:00 PM</option>
+              <option value="17">05:00 PM</option>
+              <option value="18">06:00 PM</option>
+              <option value="19">07:00 PM</option>
+              <option value="20">08:00 PM</option>
+              <option value="21">09:00 PM</option>
+              <option value="22">10:00 PM</option>
+              <option value="23">11:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <div id="clientFormError" class="error-banner" style="display:none;"></div>
+      </form>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelClientBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveClientBtn">Save Client</button>
+      </div>
+    </div>
+  </div>
+  <!-- Client Sheet Config Modal -->
+  <div class="modal-overlay" id="sheetConfigModal" style="display:none;" role="dialog">
+    <div class="modal glass-card" style="max-width: 600px; width: 95%;">
+      <div class="modal-header">
+        <h3 id="sheetConfigModalTitle">Google Sheet Settings</h3>
+        <button class="modal-close" id="sheetConfigModalClose">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="max-height: 75vh; overflow-y: auto; padding-bottom: 20px;">
+        <input type="hidden" id="sheetConfigUserId" />
+        
+        <!-- Connected Sheets Section -->
+        <div id="adminSheetsListWrapper">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <p style="font-size: 13px; color: var(--clr-text-2); margin: 0;">Connected Google Sheets for this user:</p>
+            <button class="btn btn-primary btn-sm" id="btnAdminAddNewSheet" style="padding: 6px 12px; font-size: 11px;">
+              ＋ Add Sheet
+            </button>
+          </div>
+          <div id="adminSheetsListContainer" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+            <!-- Active sheets list will be rendered dynamically here -->
+          </div>
+        </div>
+
+        <!-- Add/Edit Sheet Configuration Form -->
+        <div id="adminSheetEditorContainer" style="display: none; border-top: 1px solid var(--clr-border); padding-top: 16px; margin-top: 16px;">
+          <h4 id="adminEditorTitle" style="font-size: 14px; font-weight: 600; color: var(--clr-text); margin-bottom: 12px;">Connect Google Sheet</h4>
+          
+          <div class="form-group">
+            <label for="adminSheetUrl">Google Sheet URL <span class="required">*</span></label>
+            <input type="url" id="adminSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…" />
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adminSheetName">Tab / Sheet Name</label>
+              <input type="text" id="adminSheetName" placeholder="Sheet1" value="Sheet1" />
+            </div>
+            <div class="form-group">
+              <label for="adminHeaderRow">Header Row Number</label>
+              <input type="number" id="adminHeaderRow" value="1" min="1" max="10" />
+            </div>
+          </div>
+
+          <div class="btn-group" style="margin-bottom: 1rem; display: flex; gap: 10px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="adminTestConnBtn">Test Connection</button>
+            <button type="button" class="btn btn-primary btn-sm" id="saveSheetConfigBtn">Save Configuration</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnAdminCancelEditor" style="border: none; color: var(--clr-text-3); background: transparent;">Cancel</button>
+          </div>
+          
+          <div id="adminTestResult" class="test-result" style="display:none; margin-bottom: 1.5rem;"></div>
+
+          <div id="adminColumnMappingSection" style="display:none; margin-top: 16px;">
+            <h4 style="margin-bottom: 0.5rem; font-size: 13px; font-weight: 600; color: var(--clr-text-2);">Column Mapping</h4>
+            <div id="adminColumnMappingForm" class="column-mapping-grid"></div>
+            <button class="btn btn-primary btn-sm" id="saveAdminMappingBtn" style="margin-top: 12px; width: 100%;">Save Column Mapping</button>
+          </div>
+        </div>
+        
+        <div id="sheetConfigError" class="error-banner" style="display:none; margin-top: 1rem;"></div>
+      </div>
+      <div class="modal-footer" id="sheetConfigModalFooter">
+        <button class="btn btn-ghost" id="cancelSheetConfigBtn">Close</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ── Admin Client Webhook Modal ────────────────────────────── -->
+  <div class="modal-overlay" id="adminWebhookModal" style="display:none;" role="dialog">
+    <div class="modal glass-card" style="max-width: 540px; width: 95%;">
+      <div class="modal-header">
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <div style="background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px;">🤖</div>
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700;" id="adminWebhookTitle">Client WhatsApp Webhook</h3>
+        </div>
+        <button class="modal-close" id="adminWebhookModalClose">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--clr-text-3);">Dedicated Client Webhook URL</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="adminWebhookUrl" readonly style="flex: 1; padding: 10px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: #818cf8; font-family: monospace; font-size: 12px; border-radius: 6px; outline: none;" />
+            <button type="button" class="btn btn-ghost btn-sm" id="btnAdminCopyWebhookUrl" style="padding: 8px 12px; font-size: 12px;">📋 Copy URL</button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--clr-text-3);">Webhook Secret Token (Header: X-Webhook-Secret)</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="adminWebhookSecret" readonly style="flex: 1; padding: 10px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: #f59e0b; font-family: monospace; font-size: 12px; border-radius: 6px; outline: none;" />
+            <button type="button" class="btn btn-ghost btn-sm" id="btnAdminCopyWebhookSecret" style="padding: 8px 12px; font-size: 12px;">📋 Copy Secret</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/clickspark.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

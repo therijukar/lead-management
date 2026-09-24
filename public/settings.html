@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadFlow – Settings</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="description" content="Connect your Google Sheet to LeadFlow and configure column mapping." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body class="app-body">
+
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon-sm">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="10" fill="url(#g3)"/>
+          <path d="M8 22L14 10L20 17L24 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="12" r="2.5" fill="white"/>
+          <defs><linearGradient id="g3" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+        </svg>
+      </div>
+      <span class="brand-name-sm">LeadFlow</span>
+      <button class="sidebar-toggle-btn" id="sidebarToggle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/dashboard.html" class="nav-item" id="navDashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="/settings.html" class="nav-item active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-details">
+          <p class="user-name" id="sidebarUserName">Loading...</p>
+          <p class="user-role">Client Panel</p>
+        </div>
+      </div>
+      <button class="btn-logout" id="logoutBtn" title="Logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h2 class="page-title">Settings</h2>
+      </div>
+    </header>    <div class="settings-wrapper">
+
+      <!-- WhatsApp AI Agent Webhook Section -->
+      <div class="settings-card glass-card" id="webhookInfoCard" style="margin-bottom: 24px;">
+        <div class="settings-card-header" style="justify-content: space-between; align-items: center; display: flex; width: 100%;">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <div class="step-badge success-step" style="background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2); font-weight: 700; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; border-radius: 50%;">🤖</div>
+            <div>
+              <h3>WhatsApp AI Agent Webhook Integration</h3>
+              <p>Connect your WhatsApp AI Agent to automatically receive and assign incoming leads.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 1.2rem;">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--clr-text-3);">Your Unique Client Webhook URL</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="clientWebhookUrl" readonly style="flex: 1; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: #818cf8; font-family: monospace; font-size: 12px; border-radius: 6px; outline: none;" value="Loading..." />
+              <button type="button" class="btn btn-ghost" id="btnCopyWebhookUrl" style="font-size: 12px; gap: 4px; padding: 8px 14px;">📋 Copy URL</button>
+            </div>
+            <small style="color: var(--clr-text-3); font-size: 11px;">Set this exact URL in your WhatsApp AI Agent as the handoff Webhook target.</small>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--clr-text-3);">Webhook Secret Token (Header: X-Webhook-Secret)</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="clientWebhookSecret" readonly style="flex: 1; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: #f59e0b; font-family: monospace; font-size: 12px; border-radius: 6px; outline: none;" value="Loading..." />
+              <button type="button" class="btn btn-ghost" id="btnCopyWebhookSecret" style="font-size: 12px; gap: 4px; padding: 8px 14px;">📋 Copy Secret</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connected Sheets Section -->
+      <div class="settings-card glass-card" id="connectedSheetsCard">
+        <div class="settings-card-header" style="justify-content: space-between; align-items: center; display: flex; width: 100%;">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <div class="step-badge success-step" style="background: rgba(99, 102, 241, 0.12); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.2); font-weight: 700; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; border-radius: 50%;">📄</div>
+            <div>
+              <h3>Connected Google Sheets</h3>
+              <p>Importing and syncing leads from these configurations.</p>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btnAddNewSheet" style="padding: 10px 16px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Connect Sheet
+          </button>
+        </div>
+        
+        <div class="info-box" id="serviceAccountInfo" style="display:none; margin-top: 16px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div>
+            <strong>Important: Share your sheets with this Google Service Account email:</strong>
+            <code id="serviceEmail" style="user-select: all; cursor: pointer; color: var(--clr-primary); background: rgba(99,102,241,0.1); padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 12px; margin-left: 4px;">—</code>
+            <small style="display:block; margin-top:4px;">Set access permission to "Viewer" (recommended) or "Editor".</small>
+          </div>
+        </div>
+
+        <div id="sheetsListContainer" style="display: flex; flex-direction: column; gap: 16px; margin-top: 1.5rem;">
+          <!-- Active sheets list will be rendered dynamically here -->
+        </div>
+      </div>
+
+      <!-- Add/Edit Sheet Configuration Container -->
+      <div id="sheetEditorContainer" style="display: none; flex-direction: column; gap: 20px;">
+        
+        <!-- Step 1: Sheet URL -->
+        <div class="settings-card glass-card">
+          <div class="settings-card-header" style="justify-content: space-between; align-items: center; display: flex; width: 100%;">
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <div class="step-badge" id="editorStepBadge">1</div>
+              <div>
+                <h3 id="editorTitle">Connect Google Sheet</h3>
+                <p id="editorSubtitle">Paste your Google Sheet URL to import leads automatically.</p>
+              </div>
+            </div>
+            <button class="btn btn-ghost" id="btnCancelEditor" style="border: none; padding: 8px; color: var(--clr-text-3); font-weight: 500; font-size: 12px; background: transparent; cursor: pointer;">
+              Cancel
+            </button>
+          </div>
+
+          <form id="sheetForm" novalidate style="margin-top: 1.2rem;">
+            <div class="form-group">
+              <label for="sheetUrl">Google Sheet URL <span class="required">*</span></label>
+              <input type="url" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…" style="width: 100%;" />
+              <small>Copy the full URL from your browser's address bar.</small>
+            </div>
+            <div class="form-row" style="display: flex; gap: 16px; margin-top: 12px;">
+              <div class="form-group" style="flex: 1;">
+                <label for="sheetName">Tab / Sheet Name</label>
+                <input type="text" id="sheetName" placeholder="Sheet1" value="Sheet1" style="width: 100%;" />
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label for="headerRow">Header Row Number</label>
+                <input type="number" id="headerRow" value="1" min="1" max="10" style="width: 100%;" />
+              </div>
+            </div>
+
+            <div class="btn-group" style="margin-top: 16px;">
+              <button type="button" class="btn btn-ghost" id="testConnBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Test Connection
+              </button>
+              <button type="submit" class="btn btn-primary" id="saveSheetBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Configuration
+              </button>
+            </div>
+
+            <div id="testResult" class="test-result" style="display:none; margin-top: 1rem;"></div>
+          </form>
+        </div>
+
+        <!-- Step 2: Column Mapping -->
+        <div class="settings-card glass-card" id="columnMappingCard" style="display:none;">
+          <div class="settings-card-header">
+            <div class="step-badge">2</div>
+            <div>
+              <h3>Map Columns</h3>
+              <p>Tell us which columns correspond to lead fields. (Optional – we auto-detect common names.)</p>
+            </div>
+          </div>
+          <div id="columnMappingForm" class="column-mapping-grid" style="margin-top: 1.2rem;"></div>
+          <div class="btn-group" style="margin-top:1.5rem;">
+            <button class="btn btn-primary" id="saveMappingBtn">
+              Save Column Mapping
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/clickspark.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>

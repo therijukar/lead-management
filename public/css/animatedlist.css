@@ -1,0 +1,87 @@
+/* AnimatedList Component CSS */
+
+.scroll-list-container {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-list {
+  max-height: calc(100vh - 280px); /* Fit comfortably in the viewport */
+  overflow-y: auto;
+  padding: 8px 12px 24px 12px;
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar styling */
+.scroll-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 4px;
+}
+
+.scroll-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.scroll-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animation entries for the items */
+.lead-card {
+  transform: scale(0.85);
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.lead-card.in-view {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Keyboard selection styling */
+.lead-card.keyboard-selected {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: -1px;
+  background: rgba(99, 102, 241, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.15);
+  border-color: var(--clr-primary) !important;
+}
+
+/* Top & Bottom fade gradients matching body background */
+.top-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--clr-bg-1) 10%, transparent);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+.bottom-gradient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(to top, var(--clr-bg-1) 10%, transparent);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
