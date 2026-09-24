@@ -1,12 +1,22 @@
 'use strict';
-const express  = require('express');
-const bcrypt   = require('bcryptjs');
+const express   = require('express');
+const bcrypt    = require('bcryptjs');
+const rateLimit = require('express-rate-limit');
 const { query } = require('../database/db');
 
 const router = express.Router();
 
+// Rate limiter: Max 20 attempts per 15 minutes per IP
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many login attempts from this IP. Please try again after 15 minutes.' }
+});
+
 // POST /api/auth/login
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { username, password } = req.body;
     if (!username || !password) {
@@ -113,7 +123,7 @@ const { requireAuth } = require('../middleware/auth');
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback-super-secret-key-123';
 
 // POST /api/auth/token – mobile login returning JWT token
-router.post('/token', async (req, res) => {
+router.post('/token', loginLimiter, async (req, res) => {
   try {
     const { username, password } = req.body;
     if (!username || !password) {

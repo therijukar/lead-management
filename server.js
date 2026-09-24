@@ -17,20 +17,33 @@ const adminRoutes    = require('./routes/admin');
 const salesPersonsRoutes = require('./routes/salesPersons');
 const webhookRoutes  = require('./routes/webhooks');
 
+const helmet  = require('helmet');
+
 const app  = express();
 const PORT = parseInt(process.env.PORT || '3000');
+
+// Trust reverse proxy (Nginx SSL)
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// Security Headers (compatible with external assets/fonts/Google APIs)
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+}));
 
 // ─── Middleware ─────────────────────────────────────────────
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(session({
-  secret:            process.env.SESSION_SECRET || 'lead_mgmt_secret_change_me',
+  secret:            process.env.SESSION_SECRET || 'lead_mgmt_fallback_secret_prod',
   resave:            false,
   saveUninitialized: false,
   cookie: {
     maxAge:   7 * 24 * 60 * 60 * 1000, // 7 days
     httpOnly: true,
     sameSite: 'lax',
+    secure:   process.env.NODE_ENV === 'production',
   },
 }));
 

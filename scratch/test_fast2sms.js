@@ -1,7 +1,8 @@
 'use strict';
 const fetch = require('node-fetch');
 
-const API_KEY = 'RSyJt9aO7pfXx05sUqwDW4IiYQ3bECGNVKHLTuvncA6zgeZ1kmpTbhaQs8Hy2ZLOBMDFlJY4R96SoiIq';
+require('dotenv').config();
+const API_KEY = process.env.FAST2SMS_WA_API_KEY;
 
 async function test() {
   try {

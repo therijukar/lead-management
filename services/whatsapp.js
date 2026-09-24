@@ -2,8 +2,8 @@
 const fetch = require('node-fetch');
 const { query } = require('../database/db');
 
-const API_KEY = process.env.FAST2SMS_WA_API_KEY || 'RSyJt9aO7pfXx05sUqwDW4IiYQ3bECGNVKHLTuvncA6zgeZ1kmpTbhaQs8Hy2ZLOBMDFlJY4R96SoiIq';
-const PHONE_NUMBER_ID = '1114338131763008';
+const API_KEY = process.env.FAST2SMS_WA_API_KEY;
+const PHONE_NUMBER_ID = process.env.FAST2SMS_PHONE_NUMBER_ID || '1114338131763008';
 const DISABLE_WHATSAPP = process.env.DISABLE_WHATSAPP === 'true';
 
 const TEMPLATES = {

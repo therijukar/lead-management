@@ -4,8 +4,8 @@ const { triggerNewLeadNotification, checkAndSendReminders } = require('./whatsap
 const fetch = require('node-fetch');
 
 // We need WABA template IDs and configuration from whatsapp service
-const API_KEY = process.env.FAST2SMS_WA_API_KEY || 'RSyJt9aO7pfXx05sUqwDW4IiYQ3bECGNVKHLTuvncA6zgeZ1kmpTbhaQs8Hy2ZLOBMDFlJY4R96SoiIq';
-const PHONE_NUMBER_ID = '1114338131763008';
+const API_KEY = process.env.FAST2SMS_WA_API_KEY;
+const PHONE_NUMBER_ID = process.env.FAST2SMS_PHONE_NUMBER_ID || '1114338131763008';
 
 const TEMPLATES = {
   new_lead: 24255,
