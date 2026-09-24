@@ -1137,13 +1137,25 @@ function applyFiltersAndRender() {
     $('resultsCountNumber').textContent = filtered.length;
   }
   
-  if ($('resultsDetailsText')) {
-    if (activeFilters.length > 0) {
-      $('resultsDetailsText').textContent = `(filtered from ${allFetchedLeads.length} total)`;
-    } else if (allFetchedLeads.length > 0) {
-      $('resultsDetailsText').textContent = `(in current view)`;
-    } else {
+  const countUnitSpan = document.querySelector('#resultsCountBadge .results-count-unit');
+  if (countUnitSpan) {
+    countUnitSpan.textContent = filtered.length === 1 ? 'Lead' : 'Leads';
+  }
+
+  const resultsCountBar = $('resultsCountBar');
+  if (activeFilters.length > 0) {
+    if ($('resultsDetailsText')) {
+      $('resultsDetailsText').textContent = `Filtered from ${allFetchedLeads.length} total:`;
+    }
+    if (resultsCountBar) {
+      resultsCountBar.style.display = 'flex';
+    }
+  } else {
+    if ($('resultsDetailsText')) {
       $('resultsDetailsText').textContent = '';
+    }
+    if (resultsCountBar) {
+      resultsCountBar.style.display = 'none';
     }
   }
 
