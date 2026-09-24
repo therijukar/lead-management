@@ -19,9 +19,16 @@ const webhookRoutes  = require('./routes/webhooks');
 
 const helmet      = require('helmet');
 const compression = require('compression');
+const cors        = require('cors');
 
 const app  = express();
 const PORT = parseInt(process.env.PORT || '3000');
+
+// Enable CORS for native mobile app WebView & cross-origin requests
+app.use(cors({
+  origin: true,
+  credentials: true
+}));
 
 // Trust reverse proxy (Nginx SSL)
 app.set('trust proxy', 1);
